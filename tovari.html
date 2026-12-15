@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог товаров</title>
+  <link rel="stylesheet" href="products/products.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="tovari.html" aria-label="Сравнивай — каталог товаров">Сравнивай<span>+</span></a>
+    <nav><button type="button" id="show-app-tour" class="tour-help-button" hidden>Как пользоваться?</button><a href="login.html">Войти</a></nav>
+  </header>
+  <main class="page-shell">
+    <section class="page-heading">
+      <div><p class="eyebrow">ВАШЕ ПРОСТРАНСТВО</p><h1>Каталог товаров</h1><p class="subtitle">Создавайте списки и собирайте нужные товары в одном месте.</p></div>
+      <div class="heading-mark" aria-hidden="true">▦</div>
+    </section>
+
+    <section class="ai-photo-card" aria-labelledby="ai-photo-title">
+      <div class="ai-photo-copy">
+        <p class="eyebrow">УМНЫЙ ПОИСК</p>
+        <h2 id="ai-photo-title">Найти товар по фото <span>✦ ИИ</span></h2>
+        <p class="subtitle">Загрузи фотографию — бесплатная модель в браузере определит похожую категорию и поможет найти товары в твоих списках. При первом запуске модель загружается из интернета.</p>
+      </div>
+      <form id="ai-photo-form" class="ai-photo-form">
+        <div class="ai-upload">
+          <span class="ai-upload-icon" aria-hidden="true">＋</span>
+          <span class="ai-upload-copy"><strong>Выбрать фотографию</strong><span>Нажми кнопку, чтобы прикрепить фото · JPG, PNG, WEBP до 8 МБ</span></span>
+          <button id="ai-choose-photo" class="btn btn-light ai-choose-btn" type="button">Выбрать фото</button>
+          <input id="ai-photo-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp" aria-label="Выбрать фотографию товара">
+        </div>
+        <img id="ai-photo-preview" class="ai-photo-preview" alt="Предпросмотр выбранного изображения" hidden>
+        <button id="ai-analyze-btn" class="btn btn-accent ai-analyze-btn" type="submit" disabled>Распознать товар ✨</button>
+        <div id="ai-catalog-matches" class="ai-catalog-matches" hidden aria-live="polite"></div>
+      </form>
+      <p id="ai-photo-status" class="ai-photo-status" role="status" aria-live="polite"></p>
+      <section id="ai-photo-result" class="ai-photo-result" hidden>
+        <h3>Что удалось определить</h3>
+        <div id="ai-photo-result-text" class="ai-photo-result-text"></div>
+      </section>
+    </section>
+
+    <section class="file-controls">
+      <label for="file-input" class="btn btn-light">Импортировать JSON</label>
+      <input type="file" id="file-input" accept=".json,application/json">
+      <button class="btn btn-dark" onclick="downloadCatalog()">Экспорт каталога ↗</button>
+    </section>
+    <section class="all-products-section" aria-labelledby="all-products-title">
+      <div class="all-products-heading"><div><p class="eyebrow">ЕДИНЫЙ КАТАЛОГ</p><h2 id="all-products-title">Все товары</h2><p class="subtitle">Поиск сразу по всем спискам. Можно редактировать название, описание, цену и фото товара.</p></div><span class="count-pill" id="all-products-count">0 товаров</span></div>
+      <label class="global-search-label" for="global-product-search">Поиск по названию товара</label>
+      <input id="global-product-search" class="global-product-search" type="search" placeholder="Например, смартфон, пальто, наушники…" autocomplete="off">
+      <p class="global-search-status" id="global-search-status" aria-live="polite"></p>
+      <div class="product-grid all-products-grid" id="all-products-container"></div>
+    </section>
+
+    <div class="main-container">
+      <aside class="sidebar">
+        <div class="sidebar-heading"><div><p class="eyebrow">ОРГАНИЗАЦИЯ</p><h2>Мои списки</h2></div><span class="count-pill" id="lists-count">0</span></div>
+        <ul class="list-group" id="lists-container"></ul>
+        <form class="add-list-form" id="add-list-form">
+          <input type="text" id="new-list-name" placeholder="Например, Для дома" maxlength="60" aria-label="Название нового списка">
+          <button class="btn btn-accent" type="submit" aria-label="Создать список">+</button>
+        </form>
+        <p class="sidebar-note">Списки сохраняются в этом браузере автоматически.</p>
+      </aside>
+      <section class="content-area">
+        <div class="content-header"><div><p class="eyebrow">ВАША ПОДБОРКА</p><h2 id="current-list-title">Выберите список</h2><p id="products-summary" class="subtitle">Выберите список слева или создайте новый.</p></div><button class="btn btn-accent" id="add-product-btn" onclick="addNewProduct()" style="display:none">+ Добавить товар</button></div>
+        <div class="product-grid" id="products-container"></div>
+      </section>
+    </div>
+
+    <section class="reviews-section" id="site-reviews" aria-labelledby="reviews-title">
+      <div class="reviews-heading">
+        <div><p class="eyebrow">МНЕНИЕ ПОЛЬЗОВАТЕЛЕЙ</p><h2 id="reviews-title">Оцените «Сравнивай»</h2><p class="subtitle">Ваш отзыв поможет сделать сайт удобнее.</p></div>
+        <div class="rating-summary" aria-live="polite"><strong id="average-rating">—</strong><span class="rating-stars" id="average-stars">☆☆☆☆☆</span><span id="review-count">Пока нет отзывов</span></div>
+      </div>
+      <form id="review-form" class="review-form">
+        <label for="review-name">Ваше имя или ник</label>
+        <input id="review-name" name="name" maxlength="40" placeholder="Например, Аня" required>
+        <fieldset class="rating-picker"><legend>Ваша оценка</legend>
+          <div class="rating-options" role="radiogroup" aria-label="Оценка сайта от 1 до 5">
+            <label><input type="radio" name="rating" value="1" required><span>★</span><small>1</small></label>
+            <label><input type="radio" name="rating" value="2"><span>★</span><small>2</small></label>
+            <label><input type="radio" name="rating" value="3"><span>★</span><small>3</small></label>
+            <label><input type="radio" name="rating" value="4"><span>★</span><small>4</small></label>
+            <label><input type="radio" name="rating" value="5"><span>★</span><small>5</small></label>
+          </div>
+        </fieldset>
+        <label for="review-text">Отзыв</label>
+        <textarea id="review-text" name="review" rows="4" maxlength="700" placeholder="Что понравилось или что можно улучшить?" required></textarea>
+        <button class="btn btn-accent" type="submit">Оставить отзыв</button>
+        <p class="review-note" id="review-status" role="status">Отзывы сохраняются в этом браузере.</p>
+      </form>
+      <div class="reviews-list-heading"><h3>Отзывы пользователей</h3><span id="reviews-total-badge">0</span></div>
+      <div id="reviews-list" class="reviews-list"><p class="reviews-empty">Пока отзывов нет. Будьте первым!</p></div>
+    </section>
+  </main>
+  <script src="products/products.js"></script>
+  <script src="auth/auth.js"></script>
+  <script src="reviews.js"></script>
+  <script src="ai-photo.js"></script>
+  <script src="app-tour.js"></script>
+</body>
+</html>
