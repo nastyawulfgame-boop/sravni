@@ -254,4 +254,46 @@
     reader.readAsText(file,'UTF-8');
   });
   save(); render();
+  (async () => {
+  try {
+    const { data, error } = await window.supabaseClient
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+
+    const groups = new Map();
+
+    (data || []).forEach(row => {
+      const name = String(row.list_name || 'Общий каталог');
+
+      if (!groups.has(name)) {
+        groups.set(name, {
+          id: 'shared_' + name,
+          name,
+          products: []
+        });
+      }
+
+      const title = String(row.name || 'Без названия');
+      const rawPrice = String(row.price ?? '0');
+
+      groups.get(name).products.push({
+        title,
+        description: String(row.description || ''),
+        price: rawPrice.includes('₽') ? rawPrice : rawPrice + ' ₽',
+        image: row.image_url || imageForTitle(title)
+      });
+    });
+
+    if (groups.size) {
+      catalogData = [...groups.values()];
+      activeListId = catalogData[0].id;
+      render();
+    }
+  } catch (error) {
+    console.error('Ошибка загрузки Supabase:', error);
+  }
+})();
 })();
